@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: sentinellens-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_PATH=/app/data/intel.db
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173
+      - ENABLE_EXTERNAL_GEOIP=true
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        - VITE_API_BASE_URL=
+    container_name: sentinellens-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Isolated offline indexer profile (--network none, non-root UID 10001)
+  # Usage: docker compose --profile indexer run --rm indexer --file /app/datasets/dump.csv --source MyDataset
+  indexer:
+    build:
+      context: .
+      dockerfile: Dockerfile.indexer
+    container_name: sentinellens-indexer
+    profiles:
+      - indexer
+    network_mode: "none"
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - DATABASE_PATH=/app/data/intel.db
+    volumes:
+      - ./data:/app/data
+      - ./datasets:/app/datasets:ro

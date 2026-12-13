@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Databases & local data
+data/
+datasets/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend build artifacts
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+*.tsbuildinfo
+
+# Logs & temporary screenshots/artifacts
+*.log
+final_step_*.png
+!docs/*.png
+.DS_Store
+Thumbs.db

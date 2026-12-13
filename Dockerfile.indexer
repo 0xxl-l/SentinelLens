@@ -1,0 +1,26 @@
+# Isolated, non-root, offline dataset indexer container.
+# Intended to run with `--network none` so untrusted local text dumps are parsed
+# strictly offline without outbound network capabilities.
+FROM python:3.12-slim
+
+RUN groupadd --gid 10001 indexer && \
+    useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin indexer
+
+WORKDIR /app
+
+COPY backend/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY --chown=10001:10001 backend /app/backend
+COPY --chown=10001:10001 tools/bulk_indexer.py /app/tools/bulk_indexer.py
+
+RUN mkdir -p /app/data /app/datasets && chown -R 10001:10001 /app/data /app/datasets
+
+ENV PYTHONPATH=/app
+ENV DATABASE_PATH=/app/data/intel.db
+ENV PYTHONDONTWRITEBYTECODE=1
+
+USER 10001:10001
+
+ENTRYPOINT ["python", "/app/tools/bulk_indexer.py"]
+CMD ["--help"]
